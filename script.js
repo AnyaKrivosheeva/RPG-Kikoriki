@@ -82,32 +82,32 @@ const locations = {                   // локации
         background: "images/Sovunya-house.webp",
         alt: "Домик Совуньи",
         isSafeZone: true,
-        description: "Копатыч вернулся пить чай с Совуньей и отдыхать.<br>Твоё здоровье восстановлено!",
+        description: "Копатыч вернулся пить чай с Совуньей и отдыхать. Твоё здоровье восстановлено!",
     },
     "Kopatych-house": {
         name: "дом Копатыча",
         background: "images/kopatych-house2.jpg",
         alt: "Огород Копатыча",
         isSafeZone: false,
-        description: "Копатыч отправился к себе домой, но обнаружил на огороде заросли Некультурного сорняка! Он очень быстро размножается, так не пойдёт! Приступаем к прополке!<br>Твой ход!",
+        description: "Копатыч отправился к себе домой, но обнаружил на огороде заросли Некультурного сорняка! Он очень быстро размножается, так не пойдёт! Приступаем к прополке!",
     },
     "Nyusha-house": {
         name: "дом Нюши",
         background: "images/nyusha-house2.jpg",
         alt: "Домик Нюши",
         isSafeZone: false,
-        description: "Нюша в отчаянии просит тебя помочь ей избавиться от Хищного цветка, которого она вырастила случайно по незнанию. У него и зубы есть, укуси меня пчела!<br>Твой ход!",
+        description: "Нюша в отчаянии просит тебя помочь ей избавиться от Хищного цветка, которого она вырастила случайно по незнанию. У него и зубы есть, укуси меня пчела!",
     },
     "Losyash-house": {
         name: "дом Лосяша",
         background: "images/losyash-house.webp",
         alt: "Домик Лосяша",
         isSafeZone: false,
-        description: "Лосяш тщательно выращивал свой Инопланетный сорняк до тех пор, пока он не начал светиться по ночам. Теперь он хочет избавиться от него как можно быстрее. Ты только посмотри на его шипы! Будь осторожнее!<br>Твой ход!",
+        description: "Лосяш тщательно выращивал свой Инопланетный сорняк до тех пор, пока он не начал светиться по ночам. Теперь он хочет избавиться от него как можно быстрее. Ты только посмотри на его шипы! Будь осторожнее!",
     },
 };
 
-const startDescription = "Копатыч пьёт чай с Совуньей. Отдыхай и ни в чем себе не отказывай!<br>Безопасная зона.";
+const startDescription = "Копатыч пьёт чай с Совуньей. Отдыхай и ни в чем себе не отказывай! Безопасная зона.";
 
 // прописываем доступ к DOM
 const bodyElement = document.body;   // для смены фона
@@ -249,14 +249,20 @@ function updateEnemyUI(location) {
 function updateLogUI() {
     eventsLog.innerHTML = "";
     gameLog.forEach((message) => {
-        eventsLog.innerHTML += `<br>${message}<br>`;
+        let paragraph = document.createElement("p");
+        paragraph.textContent = message;
+        paragraph.style.marginTop = "10px";
+        eventsLog.append(paragraph);
     });
     eventsLog.scrollTop = eventsLog.scrollHeight;
 };
 
 // функция для записи сообщений в журнал
 function logEvent(message) {
-    eventsLog.innerHTML += `<br>${message}<br>`;
+    let paragraph = document.createElement("p");
+    paragraph.textContent = message;
+    paragraph.style.marginTop = "10px";
+    eventsLog.append(paragraph);
     eventsLog.scrollTop = eventsLog.scrollHeight;  // для прокрутки вниз
 
     gameLog.push(message);
@@ -274,6 +280,7 @@ function changeLocation(locationKey, skipEnemyReset = false) {
     bodyElement.style.backgroundImage = `url(${location.background})`;
     if (!skipEnemyReset) {
         logEvent(location.description);
+        logEvent(`Твой ход!`);
     };
 
     playerStates.inCombat = !location.isSafeZone; // устанавливаем флагдля определения безопасная зона или нет
@@ -312,7 +319,10 @@ document.addEventListener("DOMContentLoaded", () => {
         loadProgress();
     } else {
         changeLocation("Sovunya-house");
-        eventsLog.innerHTML = `${startDescription}<br>`;
+        let paragraph = document.createElement("p");
+        paragraph.textContent = startDescription;
+        paragraph.style.marginTop = "10px";
+        eventsLog.append(paragraph);
     };
 });
 
@@ -417,7 +427,7 @@ function attackPlayer() {
 function gameOver() {
     playerStates.isAlive = false;
     updatePlayerUI();
-    logEvent(`Ты надышался химикатов пока атаковал врага.<br>Попробуй начать игру заново!`);
+    logEvent(`Ты надышался химикатов пока атаковал врага. Попробуй начать игру заново!`);
 
     actionButtonsContainer.style.display = "none";  // скрываем кнопки и блокируем кнопки локаций 
     locationButtons.forEach(button => {
@@ -435,7 +445,7 @@ function EnemyIsDefeated() {
     playerStates.currentExperience += currentEnemy.xpReward;
     const randomItem = inventoryItemsTypes[Math.floor(Math.random() * inventoryItemsTypes.length)];
     inventoryStates[randomItem]++;
-    logEvent(`Ты победил ${currentEnemy.name}!<br>Получено ${currentEnemy.xpReward} очков опыта!`);
+    logEvent(`Ты победил ${currentEnemy.name}! Получено ${currentEnemy.xpReward} очков опыта!`);
     logEvent(`Ты нашёл: ${getNameToPotions(randomItem)}`);
     checkLevelUp();
 
